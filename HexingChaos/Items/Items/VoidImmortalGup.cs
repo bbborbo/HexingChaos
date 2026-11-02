@@ -49,6 +49,7 @@ namespace HexingChaos.Items
         public override void Hooks()
         {
             On.RoR2.Util.GetBestBodyName += TheImmortalNameModifier;
+            IL.RoR2.CharacterModel.UpdateOverlays += TheImmortalOverlay;
             On.RoR2.HealthComponent.TakeDamageProcess += HealthComponent_TakeDamageProcess;
             gupDamageSourceSet = MoreHexesPlugin.isDamageSourceLoaded;
             if(gupDamageSourceSet == false)
@@ -57,6 +58,28 @@ namespace HexingChaos.Items
                 IL.EntityStates.BasicMeleeAttack.OnEnter += GupDamageType;
                 gupDamageSourceSet = true;
             }
+        }
+
+        private void TheImmortalOverlay(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            bool b = c.TryGotoNext(MoveType.After,
+                x => x.MatchLdsfld(typeof(RoR2Content.Buffs).FullName, nameof(RoR2Content.Buffs.HealingDisabled)),
+                x => x.MatchCallOrCallvirt<RoR2.CharacterBody>(nameof(CharacterBody.HasBuff))
+                );
+            if(b == false)
+            {
+                SharedUtilsPlugin.DebugBreakpoint(nameof(TheImmortalOverlay));
+                return;
+            }
+            c.Emit(OpCodes.Ldarg_0);
+            c.EmitDelegate<Func<bool, CharacterModel, bool>>((hasBuff, self) =>
+            {
+                if (hasBuff)
+                    return true;
+                return self.body.HasBuff(ImmortalGupHelper.ImmortalSnailBuff);
+            });
         }
 
         private string TheImmortalNameModifier(On.RoR2.Util.orig_GetBestBodyName orig, GameObject bodyObject)
