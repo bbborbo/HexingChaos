@@ -1,4 +1,5 @@
-﻿using R2API;
+﻿using HexingChaos.Modules;
+using R2API;
 using RoR2;
 using RoR2.ExpansionManagement;
 using System;
@@ -13,7 +14,7 @@ namespace HexingChaos.Items
 	{
 		public override bool GetPrerequisites()
 		{
-			return MoreHexesPlugin.isSwanSongLoaded;
+			return Bindings.BypassExpansionRequirement || MoreHexesPlugin.isSwanSongLoaded;
 		}
 		/// <summary>
 		/// hyperbolic plsss

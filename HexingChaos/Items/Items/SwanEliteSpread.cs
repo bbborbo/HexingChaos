@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using static RainrotSharedUtils.Styling;
+using HexingChaos.Modules;
 
 namespace HexingChaos.Items
 {
@@ -14,7 +15,7 @@ namespace HexingChaos.Items
     {
         public override bool GetPrerequisites()
         {
-            return MoreHexesPlugin.isSwanSongLoaded;
+            return Bindings.BypassExpansionRequirement || MoreHexesPlugin.isSwanSongLoaded;
         }
         public static int spreadCtBase = 2;
         public static int spreadCtStack = 1;
