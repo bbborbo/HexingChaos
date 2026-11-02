@@ -66,7 +66,7 @@ namespace HexingChaos.Items
             int stack = GetCount(sender);
             if (stack <= 0)
                 return;
-            args.moveSpeedMultAdd += GetStackValue(VoidImmortalGup.gipSpeedBase - 1, VoidImmortalGup.gipSpeedStack, stack);
+            args.moveSpeedMultAdd += GetStackValue(VoidImmortalGup.gipSpeedBase - 1, VoidImmortalGup.gipSpeedStack * VoidImmortalGup.gipSpeedBase, stack);
             args.baseRegenAdd += 50f + (10f * sender.level);
         }
     }
