@@ -25,10 +25,10 @@ namespace HexingChaos.Items
 
         public override string ItemLangTokenName => "CURSEIMMORTALGUP";
 
-        public override string ItemPickupDesc => $"You are chased by an {HexTierColor("immortal gip")}.";
+        public override string ItemPickupDesc => $"You are chased by an {HexTierColor("immortal Gip")}.";
 
-        public override string ItemFullDescription => $"You are chased by an {HexTierColor("immortal gip")} that will {HexTierColor("instantly kill you")}. " +
-            $"The {HexTierColor("immortal gip")} moves {UtilityColor("0%")} faster {StackText("+" + gipSpeedStack.AsPercent())}.";
+        public override string ItemFullDescription => $"You are chased by an {HexTierColor("immortal Gip")} that will {HexTierColor("instantly kill you")}. " +
+            $"The {HexTierColor("immortal Gip")} moves {UtilityColor("0%")} faster {StackText("+" + gipSpeedStack.AsPercent())}.";
 
         public override string ItemLore => "";
 
@@ -48,6 +48,7 @@ namespace HexingChaos.Items
 
         public override void Hooks()
         {
+            On.RoR2.Util.GetBestBodyName += TheImmortalNameModifier;
             On.RoR2.HealthComponent.TakeDamageProcess += HealthComponent_TakeDamageProcess;
             gupDamageSourceSet = MoreHexesPlugin.isDamageSourceLoaded;
             if(gupDamageSourceSet == false)
@@ -56,6 +57,17 @@ namespace HexingChaos.Items
                 IL.EntityStates.BasicMeleeAttack.OnEnter += GupDamageType;
                 gupDamageSourceSet = true;
             }
+        }
+
+        private string TheImmortalNameModifier(On.RoR2.Util.orig_GetBestBodyName orig, GameObject bodyObject)
+        {
+            string name = orig(bodyObject);
+            CharacterBody body = bodyObject?.GetComponent<CharacterBody>();
+            if (body && body.HasBuff(ImmortalGupHelper.ImmortalSnailBuff))
+            {
+                name = RoR2.Language.GetStringFormatted(ImmortalGupHelper.theImmortalNamePrefixToken, name);
+            }
+            return name;
         }
 
         private void GupDamageSource(On.EntityStates.Gup.GupSpikesState.orig_OnEnter orig, EntityStates.Gup.GupSpikesState self)

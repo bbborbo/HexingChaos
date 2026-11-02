@@ -16,6 +16,9 @@ namespace HexingChaos.Items
 {
     public class ImmortalGupHelper : ItemBase<ImmortalGupHelper>
     {
+        public static BuffDef ImmortalSnailBuff;
+        public const string theImmortalNamePrefix = "The Immortal {0}";
+        public const string theImmortalNamePrefixToken = "DDGD_IMMORTAL_MODIFIER";
         public override int loadOrder => -1;
         public override bool forcePrerequisites => true;
         public override bool GetPrerequisites()
@@ -46,6 +49,12 @@ namespace HexingChaos.Items
         {
             return null;
         }
+        public override void Init()
+        {
+            base.Init();
+            ImmortalSnailBuff = CreateAndAddBuff("bdImmortalSnail", LoadBuffIcon("texBuffImmortalSnail"), Color.white, false, false);
+            LanguageAPI.Add(theImmortalNamePrefixToken, theImmortalNamePrefix);
+        }
 
         public override void Hooks()
         {
@@ -71,6 +80,7 @@ namespace HexingChaos.Items
             this.body.bodyFlags |= CharacterBody.BodyFlags.Buddha | CharacterBody.BodyFlags.ImmuneToExecutes;
             this.body.AddTimedBuff(RoR2Content.Buffs.Nullified, 5f);
             this.body.AddTimedBuff(DLC2Content.Buffs.DisableAllSkills, 5f);
+            this.body.AddBuff(ImmortalGupHelper.ImmortalSnailBuff);
         }
 
         void FixedUpdate()
