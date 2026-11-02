@@ -19,7 +19,7 @@ namespace HexingChaos.Items
 {
     public class VoidImmortalGup : ItemBase<VoidImmortalGup>
     {
-        public static float gipSpeedBase = 0.6f;
+        public static float gipSpeedBase = 0.8f;
         public static float gipSpeedStack = 0.20f;
         public override string ItemName => "Hex of Inevitability";
 
