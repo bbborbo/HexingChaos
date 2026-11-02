@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Networking;
 using static RainrotSharedUtils.Styling;
+using static RainrotSharedUtils.Extensions;
 
 [assembly: HG.Reflection.SearchableAttribute.OptIn]
 
@@ -15,6 +16,7 @@ namespace HexingChaos.Items
 {
     public class StormLightning : ItemBase<StormLightning>
     {
+        public static BuffDef NoLightningBuff;
         private static DamageTypeCombo lightningDamageTypeMeridian = new DamageTypeCombo(DamageType.LunarRuin, DamageTypeExtended.DamagePercentOfMaxHealth | DamageTypeExtended.ApplyBuffPermanently, DamageSource.NoneSpecified);
         private static DamageTypeCombo lightningDamageTypeNonMeridian = new DamageTypeCombo(DamageType.LunarRuin, DamageTypeExtended.DamagePercentOfMaxHealth, DamageSource.NoneSpecified);
         private static bool isMeridian = false;
@@ -51,12 +53,59 @@ namespace HexingChaos.Items
         public override void Init()
         {
             base.Init();
+            NoLightningBuff = CreateAndAddBuff("bdHexLightningProtection", null, Color.white, false, false, isHidden: true);
         }
 
         public override void Hooks()
         {
             Stage.onServerStageBegin += SwitchLightningDamageType;
-            On.RoR2.LightningStormController.FireLightningBolt_Vector3 += LightningStormController_FireLightningBolt_Vector3;
+            //On.RoR2.LightningStormController.FireLightningBolt_Vector3 += LightningStormController_FireLightningBolt_Vector3;
+
+            BuffIndex GetBuffIndex()
+            {
+                return NoLightningBuff.buffIndex;
+            }
+
+            On.RoR2.NetworkUIPromptController.SetParticipantMasterId += (orig, self, newMasterObjectInstanceId) =>
+            {
+                CharacterMaster current = self.currentParticipantMaster;
+                orig(self, newMasterObjectInstanceId);
+                BootlegPickupPickerPanelProtection(current, self.currentParticipantMaster);
+            };
+            On.RoR2.NetworkUIPromptController.OnControlEnd += (orig, self) =>
+            {
+                orig(self);
+                self.ClearParticipant();
+            };
+
+            void BootlegPickupPickerPanelProtection(CharacterMaster currentParticipantMaster, CharacterMaster newParticipantMaster)
+            {
+                if (NetworkServer.active == false)
+                    return;
+
+                if (currentParticipantMaster != null && newParticipantMaster != currentParticipantMaster)
+                {
+                    CharacterBody body = currentParticipantMaster.GetBody();
+                    if (body != null && body.HasBuff(GetBuffIndex()))
+                    {
+                        body.ClearTimedBuffs(GetBuffIndex());
+                        while (body.HasBuff(GetBuffIndex()))
+                            body.RemoveBuff(GetBuffIndex());
+                    }
+                }
+
+                if (newParticipantMaster != null)
+                {
+                    CharacterBody body = newParticipantMaster.GetBody();
+                    if (body != null && body.isPlayerControlled)
+                    {
+                        body.ClearTimedBuffs(GetBuffIndex());
+                        while (body.HasBuff(GetBuffIndex()))
+                            body.RemoveBuff(GetBuffIndex());
+                        body.AddBuff(GetBuffIndex());
+                    }
+                }
+            }
         }
 
         private void SwitchLightningDamageType(Stage obj)
@@ -130,6 +179,11 @@ namespace HexingChaos.Items
         {
             if (canStrike == false)
                 return;
+
+            if (body.HasBuff(DLC2Content.Buffs.HiddenRejectAllDamage) || body.HasBuff(StormLightning.NoLightningBuff))
+            {
+                strikeCountdown = Mathf.Max(strikeCountdown, 1f);
+            }
 
             if (strikeCountdown > 0)
             {
