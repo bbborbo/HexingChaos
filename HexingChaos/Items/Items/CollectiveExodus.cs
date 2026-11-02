@@ -26,6 +26,7 @@ namespace HexingChaos.Items
             "L8r!",
             "What's a 'Hallowed' item?"
         };
+        public static BuffDef ExodusHolderBuff;
         public static GameObject exodusProjectilePrefab;
         public static float exodusInterval = 10f;
         public static float exodusChanceBase = 40f;
@@ -60,6 +61,7 @@ namespace HexingChaos.Items
         {
             base.Init();
             LoadAsync<GameObject>(RoR2BepInExPack.GameAssetPathsBetter.RoR2_DLC3_Items_TransferDebuffOnHit.TransferDebuffOnHitProjectile_prefab, CreateExodusProjectile);
+            ExodusHolderBuff = CreateAndAddBuff("bdExodusHolder", LoadBuffIcon("texBuffExodusHolder"), Color.white, true, false);
         }
 
         private void CreateExodusProjectile(GameObject transferDebuffOnHitProjectile)
@@ -175,6 +177,16 @@ namespace HexingChaos.Items
         {
             On.RoR2.Projectile.ProjectileTransferItem.DropItem += ProjectileTransferItem_DropItem;
             IL.RoR2.Projectile.ProjectileTransferItem.Start += ProjectileTransferItem_Start;
+            GlobalEventManager.onCharacterDeathServer += ExodusOnDeath;
+        }
+
+        private void ExodusOnDeath(DamageReport damageReport)
+        {
+            CharacterBody victimBody = damageReport.victimBody;
+            int count = GetCount(victimBody);
+            if (count <= 0)
+                return;
+            FireExodusProjectile(victimBody, victimBody.inputBank?.aimDirection ?? victimBody.transform.forward);
         }
 
         private static bool projectileCapacityHookApplied = false;
@@ -211,7 +223,7 @@ namespace HexingChaos.Items
             {
                 return;
             }
-            int count = inventory.GetItemCountEffective(CollectiveExodus.instance.ItemsDef);
+            int count = inventory.GetItemCountPermanent(CollectiveExodus.instance.ItemsDef);
             if (count <= 0)
             {
                 return;
@@ -282,6 +294,11 @@ namespace HexingChaos.Items
         void OnDisable()
         {
             TeleporterInteraction.onTeleporterFinishGlobal -= DisableExodus;
+        }
+        public override void OnInventoryRefresh()
+        {
+            base.OnInventoryRefresh();
+            body.SetBuffCount(CollectiveExodus.ExodusHolderBuff.buffIndex, stack);
         }
 
         private void DisableExodus(TeleporterInteraction obj)
