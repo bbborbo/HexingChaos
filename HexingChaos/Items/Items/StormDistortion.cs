@@ -110,7 +110,7 @@ namespace HexingChaos.Items
             if(isSkillLocked == true)
             {
                 targetSkill.SetSkillOverride(this, CharacterBody.CommonAssets.disabledSkill, GenericSkill.SkillOverridePriority.Contextual);
-                Util.PlaySound("Play_env_meridian_primeDevestator_debuff", base.gameObject);
+                //Util.PlaySound("Play_env_meridian_primeDevestator_debuff", base.gameObject);
             }
             else
             {
