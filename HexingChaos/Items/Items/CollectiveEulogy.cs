@@ -1,4 +1,5 @@
 ﻿using HexingChaos.Modules;
+using MonoMod.Cil;
 using R2API;
 using RoR2;
 using RoR2.Items;
@@ -42,6 +43,45 @@ namespace HexingChaos.Items
         public override void Hooks()
         {
             On.RoR2.Items.RandomlyLunarUtils.CheckForLunarReplacement_UniquePickup_Xoroshiro128Plus += RandomlyHex;
+            On.RoR2.OutsideInteractableLocker.UnlockAll += LockThoseHexedTerminals;
+            //IL.RoR2.OutsideInteractableLocker.UnlockAll += LockHexedTerminals;
+        }
+
+        private void LockThoseHexedTerminals(On.RoR2.OutsideInteractableLocker.orig_UnlockAll orig, OutsideInteractableLocker self)
+        {
+            Dictionary<IInteractableLockable, GameObject> lockInteractableMap = new Dictionary<IInteractableLockable, GameObject>(self.lockInteractableMap);
+            foreach (KeyValuePair<IInteractableLockable, GameObject> kvp in lockInteractableMap)
+            {
+                IInteractableLockable interactable = kvp.Key;
+                if (interactable == null)
+                    continue;
+                GameObject interactableObject = interactable.GetGameObject();
+                if (interactableObject == null)
+                    continue;
+                if (interactableObject.TryGetComponent(out ShopTerminalBehavior terminal) == false)
+                    continue;
+                PickupDef pickup = PickupCatalog.GetPickupDef(terminal.CurrentPickup().pickupIndex);
+                if (pickup == null)
+                    continue;
+                if (pickup.equipmentIndex != EquipmentIndex.None)
+                    continue;
+                if(pickup.itemTier == ItemTier.Hex)
+                {
+                    self.lockInteractableMap.Remove(interactable);
+                }
+            }
+            orig(self);
+        }
+
+        private void LockHexedTerminals(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+
+            bool b1 = c.TryGotoNext(MoveType.After,
+                x => x.MatchCallOrCallvirt<System.Collections.Generic.KeyValuePair<IInteractableLockable, GameObject>>(nameof(KeyValuePair<IInteractableLockable, GameObject>.Key)),
+                x => x.MatchBrfalse(out _)
+                );
+
         }
 
         private UniquePickup RandomlyHex(On.RoR2.Items.RandomlyLunarUtils.orig_CheckForLunarReplacement_UniquePickup_Xoroshiro128Plus orig, UniquePickup uniquePickup, Xoroshiro128Plus rng)
