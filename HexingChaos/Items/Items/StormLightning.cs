@@ -19,6 +19,7 @@ namespace HexingChaos.Items
         private static DamageTypeCombo lightningDamageTypeNonMeridian = new DamageTypeCombo(DamageType.LunarRuin, DamageTypeExtended.DamagePercentOfMaxHealth, DamageSource.NoneSpecified);
         private static bool isMeridian = false;
         public static float strikeInterval = 7f;
+        public static float strikeDelay = 1f;
         /// <summary>
         /// hyperbolic
         /// </summary>
@@ -29,7 +30,7 @@ namespace HexingChaos.Items
 
         public override string ItemPickupDesc => $"{HexTierColor("Ruinous lightning")} periodically strikes on your position.";
 
-        public override string ItemFullDescription => $"Every {UtilityColor(strikeInterval.ToString())} {StackText($"-{strikeIntervalStack.AsPercent()}")} seconds, {HexTierColor("ruinous lightning")} strikes on your position.";
+        public override string ItemFullDescription => $"Every {UtilityColor((strikeInterval + strikeDelay).ToString())} {StackText($"-{strikeIntervalStack.AsPercent()}")} seconds, {HexTierColor("ruinous lightning")} strikes on your position.";
 
         public override string ItemLore => "";
 
@@ -92,7 +93,7 @@ namespace HexingChaos.Items
                     return;
             }
             lightningStrike.blastDamageType = isMeridian ? lightningDamageTypeMeridian : lightningDamageTypeNonMeridian;
-            lightningStrike.Initialize(position, _blastInfo, 1f, true);
+            lightningStrike.Initialize(position, _blastInfo, strikeDelay, true);
             LightningStormController.ReportLightningStrike(position);
         }
     }
@@ -123,7 +124,7 @@ namespace HexingChaos.Items
 
         private float GetInterval()
         {
-            return StormLightning.strikeInterval * Util.ConvertAmplificationPercentageIntoReductionNormalizedInverted(stack * StormLightning.strikeIntervalStack);
+            return StormLightning.strikeDelay + StormLightning.strikeInterval * Util.ConvertAmplificationPercentageIntoReductionNormalizedInverted((stack - 1) * StormLightning.strikeIntervalStack);
         }
         private void FixedUpdate()
         {
