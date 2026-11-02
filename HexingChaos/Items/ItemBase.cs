@@ -208,6 +208,26 @@ namespace HexingChaos.Items
             };
             R2API.ContentAddition.AddItemRelationshipProvider(provider);
         }
+        internal static void AddBuffDef(BuffDef buffDef)
+        {
+            R2API.ContentAddition.AddBuffDef(buffDef);
+        }
+        internal static BuffDef CreateAndAddBuff(string buffName, Sprite buffIcon, Color buffColor, bool canStack, bool isDebuff, BuffDef.StackingDisplayMethod stackingDisplayMethod = BuffDef.StackingDisplayMethod.Default, bool isHidden = false)
+        {
+            BuffDef buffDef = ScriptableObject.CreateInstance<BuffDef>();
+            buffDef.name = buffName;
+            buffDef.buffColor = buffColor;
+            buffDef.canStack = canStack;
+            buffDef.isDebuff = isDebuff;
+            buffDef.eliteDef = null;
+            buffDef.iconSprite = buffIcon;
+            buffDef.stackingDisplayMethod = stackingDisplayMethod;
+            buffDef.isHidden = isHidden;
+
+            AddBuffDef(buffDef);
+
+            return buffDef;
+        }
         public static void DoLangForItem(ItemDef itemDef, string name, string pickupDesc, string fullDesc = "", string lore = "")
         {
             LanguageAPI.Add(itemDef.nameToken, name);
@@ -259,5 +279,7 @@ namespace HexingChaos.Items
             => MoreHexesPlugin.TryLoadFromBundle<GameObject>($"Assets/Models/DisplayPrefabs/Item/{prefabName}.prefab", bundle) ?? Resources.Load<GameObject>("prefabs/NullModel");
         public static Sprite LoadItemIcon(string spriteName = "", AssetBundle bundle = null, bool fallBackOnWrench = false)
             => MoreHexesPlugin.TryLoadSpriteFromBundle($"Assets/Textures/Icons/Item/{spriteName}.png", bundle, fallBackOnWrench);
+        public static Sprite LoadBuffIcon(string spriteName = "", AssetBundle bundle = null, bool fallBackOnWrench = false)
+            => MoreHexesPlugin.TryLoadSpriteFromBundle($"Assets/Textures/Icons/Buff/{spriteName}.png", bundle, fallBackOnWrench);
     }
 }
