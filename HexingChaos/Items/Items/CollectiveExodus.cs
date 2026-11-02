@@ -45,7 +45,7 @@ namespace HexingChaos.Items
 
         public override ItemTier Tier => ItemTier.Hex;
 
-        public override ItemTag[] ItemTags => new ItemTag[] { };
+        public override ItemTag[] ItemTags => new ItemTag[] { ItemTag.CannotCopy };
 
         public override GameObject ItemModel => LoadDropPrefab("PickupCurseExodus");//6
 
