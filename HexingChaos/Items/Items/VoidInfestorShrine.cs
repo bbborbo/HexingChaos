@@ -15,13 +15,15 @@ namespace HexingChaos.Items
         public static int infestorsMin = 1;
         public static int infestorsMax = 3;
         public static int infestorsStack = 1;
+        public static bool totalFromTeam = true;
         public override string ItemName => "Hex of Pests";
 
         public override string ItemLangTokenName => "CURSEINFESTORSHRINE";
 
-        public override string ItemPickupDesc => $"Every shrine spawns {HexTierColor("void infestors")}.";
+        public override string ItemPickupDesc => $"Every shrine spawns {HexTierColor("Void Infestors")}. This effect applies to allies as well.";
 
-        public override string ItemFullDescription => $"Activating any shrine spawns {UtilityColor($"{infestorsMin}-{infestorsMax}")} {StackText("+" + infestorsStack.ToString())} {HexTierColor("void infestors")}.";
+        public override string ItemFullDescription => $"Activating any shrine spawns {UtilityColor($"{infestorsMin}-{infestorsMax}")} {StackText("+" + infestorsStack.ToString())} {HexTierColor("Void Infestors")}. " +
+            $"\nThis effect applies to allies as well.";
 
         public override string ItemLore => "";
 
@@ -78,7 +80,17 @@ namespace HexingChaos.Items
             if (transform2 == null)
                 return;
 
-            int infestorCount = (int)GetStackValue(Mathf.Round(Mathf.Lerp(infestorsMin, infestorsMax, Run.instance.spawnRng.nextNormalizedFloat)), infestorsStack, count);
+            int infestorCount = 0;
+            if(totalFromTeam == false)
+                infestorCount = (int)GetStackValue(Mathf.Round(Mathf.Lerp(infestorsMin, infestorsMax, Run.instance.spawnRng.nextNormalizedFloat)), infestorsStack, count);
+            else
+                infestorCount = Util.GetTotalItemCountFromTeam(new Util.GetTotalItemCountFromTeamArgs(ItemsDef.itemIndex)
+                {
+                    requiresAlive = true,
+                    requiredTeam = null,
+                    requiresConnected = false,
+                    onlyPlayerControlledCharacters = true
+                });
             for (int i = 0; i < infestorCount; i++)
             {
                 ScriptedCombatEncounter.SpawnInfo spawnInfo = new ScriptedCombatEncounter.SpawnInfo();
