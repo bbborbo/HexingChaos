@@ -29,6 +29,7 @@ namespace HexingChaos.Items
             "Am I forgetting something?",
             "My people need me!!"
         };
+        internal static bool canExodusGlobal;
         public static BuffDef ExodusHolderBuff;
         public static GameObject exodusProjectilePrefab;
         public static float exodusInterval = 10f;
@@ -181,6 +182,28 @@ namespace HexingChaos.Items
             On.RoR2.Projectile.ProjectileTransferItem.DropItem += ProjectileTransferItem_DropItem;
             IL.RoR2.Projectile.ProjectileTransferItem.Start += ProjectileTransferItem_Start;
             GlobalEventManager.onCharacterDeathServer += ExodusOnDeath;
+
+            Stage.onStageStartGlobal += EnableExodus2;
+            TeleporterInteraction.onTeleporterFinishGlobal += DisableExodus;
+            TeleporterInteraction.onIdleToChargingStateSelected += DisableExodus2;
+            TeleporterInteraction.onTeleporterBeginChargingGlobal += EnableExodus;
+        }
+
+        private void EnableExodus2(Stage obj)
+        {
+            canExodusGlobal = true;
+        }
+        private void EnableExodus(TeleporterInteraction obj)
+        {
+            canExodusGlobal = true;
+        }
+        private void DisableExodus(TeleporterInteraction obj)
+        {
+            canExodusGlobal = false;
+        }
+        private void DisableExodus2(TeleporterInteraction.BaseTeleporterState obj)
+        {
+            canExodusGlobal = false;
         }
 
         private void ExodusOnDeath(DamageReport damageReport)
@@ -291,12 +314,11 @@ namespace HexingChaos.Items
                 || Stage.instance.sceneDef.sceneType == SceneType.UntimedStage
                 || Stage.instance.sceneDef.sceneType == SceneType.TimedIntermission;
             exodusCountdown = CollectiveExodus.exodusInterval;
-            TeleporterInteraction.onTeleporterFinishGlobal += DisableExodus;
         }
 
         void OnDisable()
         {
-            TeleporterInteraction.onTeleporterFinishGlobal -= DisableExodus;
+            body.SetBuffCount(CollectiveExodus.ExodusHolderBuff.buffIndex, 0);
         }
         public override void OnInventoryRefresh()
         {
@@ -304,13 +326,9 @@ namespace HexingChaos.Items
             body.SetBuffCount(CollectiveExodus.ExodusHolderBuff.buffIndex, stack);
         }
 
-        private void DisableExodus(TeleporterInteraction obj)
-        {
-            canExodus = false;
-        }
         private void FixedUpdate()
         {
-            if (canExodus == false)
+            if (canExodus == false || CollectiveExodus.canExodusGlobal == false)
                 return;
 
             if(exodusCountdown > 0)
