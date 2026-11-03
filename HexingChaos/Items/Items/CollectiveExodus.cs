@@ -262,8 +262,8 @@ namespace HexingChaos.Items
             CharacterMasterNotificationQueue.SendCustomNotification(sourceBody.master, CollectiveExodus.instance.ItemsDef.itemIndex, overrideInfo);
 
             forward.y = 0;
-            forward = Vector3.Normalize(forward) * -1;
-            if(projectileCapacityHookApplied == false)
+            forward = Util.ApplySpread(Vector3.Normalize(forward), -45f, 45f, 1f, 0);
+            if(projectileCapacityHookApplied == false || count == 1)
             {
                 FireProjectileInfo fireProjectileInfo = new FireProjectileInfo
                 {
@@ -276,18 +276,11 @@ namespace HexingChaos.Items
                 ProjectileManager.instance.FireProjectile(fireProjectileInfo);
                 return;
             }
-            for(int i = 0; i < count; i++)
+            float yawPerProjectile = yawSpread / (count + 1);
+            for (int i = 0; i < count; i++)
             {
-                float yawSpread = CollectiveExodus.yawSpread / count;
-                Vector3 dir = Util.ApplySpread(
-                    forward, 
-                    minSpread: 0, 
-                    maxSpread: 5, 
-                    spreadYawScale: 1, 
-                    spreadPitchScale: 0, 
-                    bonusYaw: ((float)count / 2f - i) * yawSpread, 
-                    bonusPitch: 0
-                );
+                float currentYaw = (yawPerProjectile * (i + 1f)) - (yawSpread / 2f);
+                Vector3 forward2 = Util.ApplySpread(forward, -15f, 15f, 1f, 0f, currentYaw, 0);
 
                 FireProjectileInfo fireProjectileInfo = new FireProjectileInfo
                 {
@@ -295,7 +288,7 @@ namespace HexingChaos.Items
                     owner = sourceBody.gameObject,
                     target = null,
                     position = sourceBody.corePosition,
-                    rotation = Util.QuaternionSafeLookRotation(dir)
+                    rotation = Util.QuaternionSafeLookRotation(forward2)
                 };
                 ProjectileManager.instance.FireProjectile(fireProjectileInfo);
             }
