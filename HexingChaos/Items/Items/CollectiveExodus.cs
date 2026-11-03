@@ -24,7 +24,10 @@ namespace HexingChaos.Items
             "Something is off...",
             "Must've been the wind?",
             "L8r!",
-            "What's a 'Hallowed' item?"
+            "What's a 'Hallowed' item?",
+            "Butterfingers!",
+            "Am I forgetting something?",
+            "My people need me!!"
         };
         public static BuffDef ExodusHolderBuff;
         public static GameObject exodusProjectilePrefab;
