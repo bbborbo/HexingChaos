@@ -20,7 +20,7 @@ namespace HexingChaos.Items
         private static DamageTypeCombo lightningDamageTypeMeridian = new DamageTypeCombo(DamageType.LunarRuin, DamageTypeExtended.DamagePercentOfMaxHealth | DamageTypeExtended.ApplyBuffPermanently, DamageSource.NoneSpecified);
         private static DamageTypeCombo lightningDamageTypeNonMeridian = new DamageTypeCombo(DamageType.LunarRuin, DamageTypeExtended.DamagePercentOfMaxHealth, DamageSource.NoneSpecified);
         private static bool isMeridian = false;
-        public static float strikeInterval = 7f;
+        public static float strikeInterval = 4f;
         public static float strikeDelay = 1f;
         /// <summary>
         /// hyperbolic
