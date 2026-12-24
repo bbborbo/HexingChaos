@@ -7,6 +7,7 @@ using UnityEngine;
 using static HexingChaos.Modules.Bindings;
 using HexingChaos.Modules;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HexingChaos.Items;
 using System.Collections.Generic;
 using System.Linq;
@@ -66,6 +67,18 @@ namespace HexingChaos
             if (Bindings.BypassExpansionRequirement == true)
                 return dlc4;
             return ex;
+        }
+        public static ExpansionDef GetSwanSongExpansion()
+        {
+            if (Bindings.BypassExpansionRequirement == true)
+                return dlc4;
+            return GetSwanSongExpansionDef();
+        }
+        //kept separate so swan song's assembly is only needed when it isn't bypassed
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+        private static ExpansionDef GetSwanSongExpansionDef()
+        {
+            return SwanSongExtended.SwanSongPlugin.expansionDefSS2;
         }
         void Awake()
         {
