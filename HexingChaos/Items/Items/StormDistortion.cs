@@ -107,6 +107,9 @@ namespace HexingChaos.Items
             isSkillLocked = newState;
             if (body.hasEffectiveAuthority == false)
                 return;
+            //not every body has all four skills, e.g. engi turrets only have a primary
+            if (targetSkill == null)
+                return;
             if(isSkillLocked == true)
             {
                 targetSkill.SetSkillOverride(this, CharacterBody.CommonAssets.disabledSkill, GenericSkill.SkillOverridePriority.Contextual);
