@@ -83,6 +83,7 @@ namespace HexingChaos
         void Awake()
         {
             PInfo = this.Info;
+            Log._logSource = Logger;
             Modules.Config.Init();
             CommonAssets.Init();
             Modules.Materials.SwapShadersFromMaterialsInBundle(mainAssetBundle);
