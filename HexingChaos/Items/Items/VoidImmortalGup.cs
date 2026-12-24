@@ -208,7 +208,7 @@ namespace HexingChaos.Items
             if (gupFriend != null)
             {
                 int count = ImmortalGupHelper.instance.GetCount(gupFriend, true);
-                int diff = count - stack;
+                int diff = stack - count;
                 if(diff != 0)
                     gupFriend.inventory.GiveItemPermanent(ImmortalGupHelper.instance.ItemsDef, diff);
             }
