@@ -333,7 +333,6 @@ namespace HexingChaos.Items
             float chance = ItemBase.GetStackValue(CollectiveExodus.exodusChanceBase, CollectiveExodus.exodusChanceStack, stack);
             if (Util.CheckRoll(chance))
             {
-                Debug.LogError("Exodus!!");
                 CollectiveExodus.FireExodusProjectile(body, body.inputBank?.aimDirection ?? body.transform.forward);
             }
         }
