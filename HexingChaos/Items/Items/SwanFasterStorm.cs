@@ -60,7 +60,8 @@ namespace HexingChaos.Items
                 StormsCore.GetStormDelayModifierSeconds += StormDelayer;
         }
 
-        private void StormDelayer(StormController sender, ref float delayModifier)
+        // sender is a StormController, but naming that type here breaks reflection over this class when Swan Song isn't installed
+        private void StormDelayer(object sender, ref float delayModifier)
         {
             float reduction = GetStackValue(stormTimeReductionSeconds, stormTimeReductionSecondsStack, Util.GetItemCountForTeam(TeamIndex.Player, ItemsDef.itemIndex, true, true));
 
